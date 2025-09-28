@@ -1,0 +1,109 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { motion } from 'framer-motion';
+
+const Login = () => {
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+  
+    try {
+      const res = await axios.post('http://localhost:3000/login', {
+        email,
+        password,
+      });
+  
+      if (res.status === 200) {
+        const { token, user } = res.data;
+  
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+  
+        toast.success('Logged in successfully!');
+        setTimeout(() => {
+          navigate('/home');
+        }, 1500);
+      }
+    } catch (error) {
+      toast.error('Invalid email or password');
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-100 via-green-100 to-red-100 px-4">
+      <ToastContainer />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md bg-white/90 rounded-3xl shadow-lg p-8 border border-green-300"
+      >
+        <h2 className="text-3xl font-bold text-center text-green-700 mb-6">
+          Welcome Back 🏥
+        </h2>
+
+        <form className="space-y-5" onSubmit={handleLogin}>
+          {/* Email Input */}
+          <div>
+            <label htmlFor="email" className="block text-gray-700 font-medium mb-1">
+              Email:
+            </label>
+            <input
+              type="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="your@email.com"
+              className="w-full px-4 py-2 border border-gray-300 text-black rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
+              required
+            />
+          </div>
+
+          {/* Password Input */}
+          <div>
+            <label htmlFor="password" className="block text-gray-700 font-medium mb-1">
+              Password:
+            </label>
+            <input
+              type="password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full px-4 py-2 border border-gray-300 text-black rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
+              required
+            />
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="w-full bg-green-500 text-white py-3 rounded-full hover:bg-green-600 transition duration-300 font-semibold shadow-md hover:shadow-lg"
+          >
+            Login
+          </button>
+        </form>
+
+        {/* Navigation to Register */}
+        <p className="text-center text-sm text-gray-600 mt-4">
+          Don&apos;t have an account?
+        </p>
+        <button
+          onClick={() => navigate('/register')}
+          className="w-full mt-2 text-pink-700 border border-pink-500 rounded-full py-2 hover:bg-pink-100 transition"
+        >
+          Register
+        </button>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Login;
